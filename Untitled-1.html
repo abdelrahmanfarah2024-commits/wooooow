@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Coin Hunter</title>
+
+<style>
+body{
+margin:0;
+background:#222;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:Arial;
+overflow:hidden;
+}
+
+#game{
+position:relative;
+width:800px;
+height:500px;
+background:linear-gradient(#6ec6ff,#2e8b57);
+border:6px solid white;
+overflow:hidden;
+}
+
+#player{
+position:absolute;
+width:40px;
+height:40px;
+background:red;
+border-radius:10px;
+left:100px;
+top:100px;
+}
+
+.coin{
+position:absolute;
+width:25px;
+height:25px;
+background:gold;
+border-radius:50%;
+box-shadow:0 0 10px yellow;
+}
+
+#score{
+position:absolute;
+left:10px;
+top:10px;
+font-size:25px;
+color:white;
+font-weight:bold;
+}
+
+#timer{
+position:absolute;
+right:10px;
+top:10px;
+font-size:25px;
+color:white;
+font-weight:bold;
+}
+
+#end{
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.8);
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+color:white;
+font-size:35px;
+}
+
+button{
+padding:12px 30px;
+font-size:22px;
+margin-top:20px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="score">Score : 0</div>
+<div id="timer">60</div>
+
+<div id="player"></div>
+
+<div id="end">
+<div id="final"></div>
+<button onclick="location.reload()">Play Again</button>
+</div>
+
+</div>
+
+<script>
+
+const player=document.getElementById("player");
+const game=document.getElementById("game");
+
+let x=100;
+let y=100;
+
+let score=0;
+
+let time=60;
+
+const speed=7;
+
+let keys={};
+
+document.addEventListener("keydown",(e)=>{
+keys[e.key]=true;
+});
+
+document.addEventListener("keyup",(e)=>{
+keys[e.key]=false;
+});
+
+function move(){
+
+if(keys["ArrowLeft"]||keys["a"]){
+x-=speed;
+}
+
+if(keys["ArrowRight"]||keys["d"]){
+x+=speed;
+}
+
+if(keys["ArrowUp"]||keys["w"]){
+y-=speed;
+}
+
+if(keys["ArrowDown"]||keys["s"]){
+y+=speed;
+}
+
+if(x<0)x=0;
+if(y<0)y=0;
+
+if(x>760)x=760;
+if(y>460)y=460;
+
+player.style.left=x+"px";
+player.style.top=y+"px";
+
+requestAnimationFrame(move);
+
+checkCoins();
+
+}
+
+move();
+
+function makeCoin(){
+
+let coin=document.createElement("div");
+
+coin.className="coin";
+
+coin.style.left=Math.random()*760+"px";
+
+coin.style.top=Math.random()*460+"px";
+
+game.appendChild(coin);
+
+}
+
+for(let i=0;i<15;i++){
+
+makeCoin();
+
+}
+
+function checkCoins(){
+
+document.querySelectorAll(".coin").forEach(c=>{
+
+let cx=parseInt(c.style.left);
+
+let cy=parseInt(c.style.top);
+
+if(Math.abs(cx-x)<30 && Math.abs(cy-y)<30){
+
+c.remove();
+
+score++;
+
+document.getElementById("score").innerHTML="Score : "+score;
+
+makeCoin();
+
+}
+
+});
+
+}
+
+let timer=setInterval(()=>{
+
+time--;
+
+document.getElementById("timer").innerHTML=time;
+
+if(time==0){
+
+clearInterval(timer);
+
+document.getElementById("end").style.display="flex";
+
+document.getElementById("final").innerHTML="Game Over<br>Score : "+score;
+
+}
+
+},1000);
+
+</script>
+
+</body>
+</html>
